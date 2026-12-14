@@ -3,9 +3,9 @@ import re
 import json
 import yt_dlp
 
-PLAYLIST_URL = "https://youtube.com/playlist?list=SS"
-SONGS_FILE = "ss_songs.txt"
-MISSED_FILE = "ss_missed_videos.txt"
+PLAYLIST_URL = "https://youtube.com/playlist?list=ID"
+SONGS_FILE = "ID_songs.txt"
+MISSED_FILE = "ID_missed_videos.txt"
 
 # Change to "edge", "firefox", "brave", or "opera" if you don't use Chrome
 BROWSER = "chrome"
@@ -26,12 +26,12 @@ def get_already_matched_indices():
 
 
 def clean_song_text(text):
-    """Filters out YouTube UI noise, Knossedge Graph topic cards, and duplicate tags."""
+    """Filters out YouTube UI noise, Knowledge Graph topic cards, and duplicate tags."""
     if not text:
         return None
     text = text.strip()
 
-    # Ignore YouTube UI text and non-music Knossedge Graph cards (people, years, games)
+    # Ignore YouTube UI text and non-music Knowledge Graph cards (people, years, games)
     if "see more videos using this sound" in text.lower():
         return None
     if re.search(r"\((?:born\s+\d{4}|\d{4}[–-]\d{4})\)\s*-", text, re.IGNORECASE):
@@ -56,7 +56,7 @@ def fetch_html(ydl, url):
 
 
 def extract_youtube_music_cards(ydl, video_id, video_url):
-    """Scrapes both regular 'Music in this video' cards AND YouTube Shorts spinning sound pisss."""
+    """Scrapes both regular 'Music in this video' cards AND YouTube Shorts spinning sound pills."""
     found = []
 
     def walk(node):
@@ -188,12 +188,12 @@ def main():
     flat_opts = {**base_opts, "extract_flat": "in_playlist"}
     meta_opts = {**base_opts, "skip_download": True}
 
-    print(f"Fetching Liked Videos (ss) using {BROWSER} cookies...")
+    print(f"Fetching Videos from Playlist (ID) using {BROWSER} cookies...")
     with yt_dlp.YoutubeDL(flat_opts) as ydl:
         playlist_info = ydl.extract_info(PLAYLIST_URL, download=False)
 
     if not playlist_info or "entries" not in playlist_info:
-        print("Failed to load ss playlist. Make sure you are logged into YouTube in your browser.")
+        print("Failed to load ID playlist. Make sure you are logged into YouTube in your browser.")
         return
 
     entries = [e for e in playlist_info.get("entries", []) if e]
@@ -201,7 +201,7 @@ def main():
     print(f"Found {total} liked videos. Checking items...\n")
 
     new_matches = 0
-    stiss_missed = 0
+    still_missed = 0
 
     with (
         yt_dlp.YoutubeDL(meta_opts) as ydl,
@@ -256,13 +256,13 @@ def main():
                 f_songs.write("\n")
                 f_songs.flush()
             else:
-                stiss_missed += 1
+                still_missed += 1
                 print(f"   -> Missed (logged to {MISSED_FILE})")
                 f_missed.write(f"{index}. {raw_title} -> {video_url}\n")
                 f_missed.flush()
 
     print(f"\nDone! Recovered {new_matches} new songs into {SONGS_FILE}.")
-    print(f"Only {stiss_missed} unmatched videos remain in {MISSED_FILE}.")
+    print(f"Only {still_missed} unmatched videos remain in {MISSED_FILE}.")
 
 
 if __name__ == "__main__":
