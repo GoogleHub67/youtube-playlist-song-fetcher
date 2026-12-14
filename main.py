@@ -198,7 +198,7 @@ def main():
 
     entries = [e for e in playlist_info.get("entries", []) if e]
     total = len(entries)
-    print(f"Found {total} liked videos. Checking items...\n")
+    print(f"Found {total} videos. Checking items...\n")
 
     new_matches = 0
     still_missed = 0
